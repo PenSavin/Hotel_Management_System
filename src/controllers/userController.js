@@ -1,4 +1,5 @@
 const userModel = require("../models/userModel");
+const bcrypt = require("bcrypt");
 
 function parseUserId(value) {
   const id = Number(value);
@@ -22,12 +23,25 @@ async function getUserById(req, res) {
 }
 
 async function createUser(req, res) {
-  const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
-  if (!name) {
-    return res.status(400).json({ error: "name is required" });
+  const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const fullNameValue = req.body?.fullName ?? req.body?.full_name ?? req.body?.name;
+  const fullName = typeof fullNameValue === "string" ? fullNameValue.trim() : "";
+
+  if (!username || !email || !password || !fullName) {
+    return res.status(400).json({
+      error: "username, email, password, and fullName are required",
+    });
   }
 
-  const user = await userModel.createUser(name);
+  const hashedPassword = await bcrypt.hash(password, 10);
+  const user = await userModel.createUser({
+    username,
+    email,
+    password: hashedPassword,
+    fullName,
+  });
   return res.status(201).json(user);
 }
 
