@@ -41,10 +41,16 @@ A REST API built with Express and MySQL for user registration, login, and user a
    DB_PASSWORD=your_mysql_password
    DB_NAME=hotel_management
    DB_PORT=3306
-   JWT_SECRET=replace_with_a_long_random_secret
+   JWT_SECRET=replace_with_a_unique_random_secret
    ```
 
-   Keep `.env` private. It is excluded from Git.
+   Keep `.env` private. It is excluded from Git. Replace the JWT secret placeholder before starting the server. Generate a unique secret locally with:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+   Do not commit or share the generated secret. Use a dedicated MySQL account with only the permissions this application needs; avoid using the MySQL root account.
 
 ## Run the server
 
@@ -128,6 +134,14 @@ Public registration creates customer accounts, so an administrator account must 
 ```sql
 UPDATE users SET role = 'admin' WHERE email = 'admin@example.com';
 ```
+
+## Security notes
+
+- `GET /api/users` and `GET /api/users/:id` currently have no authentication. They return user profile fields, including email and role. Keep the API on a trusted network until access control is added to these routes.
+- The app currently uses Express `cors()` with its default settings, which allows cross-origin requests from any origin. Restrict CORS to your frontend origin before exposing the API publicly.
+- Use HTTPS when the API is accessed over a network. Never send passwords or JWTs over an untrusted connection.
+- Public registration always assigns the `customer` role. Only promote a trusted account to `admin` using a secure database administration session, and verify the target email and database before running the example SQL.
+- The `.env` file contains credentials and is ignored by Git. Do not paste its contents into issues, chat, or logs.
 
 ## Project structure
 
