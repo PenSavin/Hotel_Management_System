@@ -75,9 +75,17 @@ async function updateRoom(
   return findRoomById(id);
 }
 
+async function deleteRoom(roomId) {
+  const [result] = await pool.query(
+    `DELETE FROM rooms WHERE room_id = ?`,[roomId]
+  );
+  return result.affectedRows > 0;
+}
+
 module.exports = {
   listRooms,
   findRoomById,
   createRooms,
   updateRoom,
+  deleteRoom
 };

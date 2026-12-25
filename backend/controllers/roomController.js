@@ -1,4 +1,3 @@
-
 const roomModel = require("../models/roomModel");
 
 async function getallRooms(req, res) {
@@ -85,9 +84,23 @@ async function updateRoom(req, res) {
   }
 }
 
+async function deleteRoom(req, res) {
+  try {
+    const roomId = req.params.id;
+    const room = await roomModel.deleteRoom(roomId);
+    if (!room) {
+      return res.status(404).json({ message: "Room not found" });
+    }
+    return res.status(200).json({ message: "Room deleted successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
 module.exports = {
   getallRooms,
   getRoomById,
   createRoom,
   updateRoom,
+  deleteRoom
 };
