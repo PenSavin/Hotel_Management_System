@@ -37,8 +37,29 @@ async function createFloors({ floor_number, description }) {
   );
 }
 
+async function updateFloor(floorId, { floor_number, description }) {
+  const [result] = await pool.query(
+    `UPDATE floors SET floor_number = ?, description = ? WHERE floor_id = ?`,
+    [floor_number, description, floorId],
+  );
+  if (floor === 0) {
+    return null;
+  }
+  return getfloorsbyId(floorId);
+}
+
+async function deleteFloor(floorId) {
+    const [result] = await pool.query(
+        `DELETE FROM floors WHERE floor_id = ?`,
+        [floorId]
+    );
+    return result.affectedRows > 0;
+}
+
 module.exports = {
   listFloors,
   getFloorsById: getfloorsbyId,
-  createFloors
+  createFloors,
+  updateFloor,
+  deleteFloor
 };
